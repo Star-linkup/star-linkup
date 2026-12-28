@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarLinkup — Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131926;
+      --border: #243047;
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+      --accent: #3ecf8e;
+      --danger: #f05a5a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-panel {
+      max-width: 420px;
+      margin: 3rem auto;
+    }
+
+    h1, h2 { margin-bottom: 0.75rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    button {
+      padding: 0.65rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: #062116; }
+    .btn-secondary { background: #202a3d; color: var(--text); }
+    .btn-danger { background: rgba(240, 90, 90, 0.16); color: var(--danger); }
+
+    .msg {
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .msg.error { display: block; background: rgba(240, 90, 90, 0.15); color: #ff9c9c; border: 1px solid rgba(240, 90, 90, 0.3); }
+    .msg.ok { display: block; background: rgba(62, 207, 142, 0.15); color: #7ef0bb; border: 1px solid rgba(62, 207, 142, 0.3); }
+
+    .list-item {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .item-info { flex: 1; min-width: 180px; }
+    .item-info strong { display: block; }
+    .item-info span { color: var(--muted); font-size: 0.88rem; }
+
+    .item-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <a href="./index.html">← Back to Storefront</a>
+      <button id="logoutBtn" class="btn-secondary hidden" type="button">Sign out</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Login View -->
+    <section id="authSection" class="panel auth-panel">
+      <h1>Admin Login</h1>
+      <p class="muted">Sign in with your Supabase Auth account to manage StarLinkup listings.</p>
+      <div id="authMsg" class="msg"></div>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" required placeholder="admin@example.com" />
+        <label for="password">Password</label>
+        <input id="password" type="password" required placeholder="••••••••" />
+        <button class="btn-primary" type="submit" style="width: 100%;">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboardSection" class="hidden">
+      <div class="panel">
+        <h2>Add New Listing</h2>
+        <div id="formMsg" class="msg"></div>
+        <form id="listingForm">
+          <div class="row">
+            <div>
+              <label for="title">Title</label>
+              <input id="title" type="text" required placeholder="e.g. Wireless Earbuds" />
+            </div>
+            <div>
+              <label for="price">Price (₦)</label>
+              <input id="price" type="number" step="0.01" min="0" placeholder="e.g. 25000" />
+            </div>
+          </div>
+
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Short details about the item..."></textarea>
+
+          <div class="row">
+            <div>
+              <label for="status">Status</label>
+              <select id="status">
+                <option value="active">Active (visible on storefront)</option>
+                <option value="draft">Draft (hidden)</option>
+              </select>
+            </div>
+            <div>
+              <label for="imageFile">Photo (optional)</label>
+              <input id="imageFile" type="file" accept="image/*" />
+            </div>
+          </div>
+
+          <button id="saveBtn" class="btn-primary" type="submit">Save Listing</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Your Listings</h2>
+        <div id="listMsg" class="msg"></div>
+        <div id="adminList">Loading...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://bliizojrrvlejgghcclg.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0ZlJIuHnnZX7WbqGZRtaYA_R6IhoPws";
+    const BUCKET = "listing-images";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const authSection = document.getElementById("authSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authMsg = document.getElementById("authMsg");
+    const formMsg = document.getElementById("formMsg");
+    const listMsg = document.getElementById("listMsg");
+    const adminList = document.getElementById("adminList");
+
+    function showMsg(el, text, type = "ok") {
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    function clearMsg(el) {
+      el.className = "msg";
+      el.textContent = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        authSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        loadAdminListings();
+      } else {
+        authSection.classList.remove("hidden");
+        dashboardSection.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg(authMsg);
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        showMsg(authMsg, error.message, "error");
+        return;
+      }
+      checkSession();
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await db.auth.signOut();
+      checkSession();
+    });
+
+    document.getElementById("listingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg(formMsg);
+
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      try {
+        const title = document.getElementById("title").value.trim();
+        const priceRaw = document.getElementById("price").value;
+        const price = priceRaw === "" ? null : Number(priceRaw);
+        const description = document.getElementById("description").value.trim();
+        const status = document.getElementById("status").value;
+        const fileInput = document.getElementById("imageFile");
+        let image_url = null;
+
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const ext = file.name.split(".").pop();
+          const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+          const { error: uploadErr } = await db.storage.from(BUCKET).upload(path, file);
+          if (uploadErr) throw uploadErr;
+
+          const { data: pubData } = db.storage.from(BUCKET).getPublicUrl(path);
+          image_url = pubData.publicUrl;
+        }
+
+        const { error: insertErr } = await db.from("listings").insert([
+          { title, price, description, status, image_url }
+        ]);
+        if (insertErr) throw insertErr;
+
+        e.target.reset();
+        showMsg(formMsg, "Listing saved!", "ok");
+        loadAdminListings();
+      } catch (err) {
+        showMsg(formMsg, err.message || "Failed to save listing.", "error");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Listing";
+      }
+    });
+
+    async function loadAdminListings() {
+      clearMsg(listMsg);
+      const { data, error } = await db
+        .from("listings")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        adminList.innerHTML = "";
+        showMsg(listMsg, error.message, "error");
+        return;
+      }
+
+      if (!data || !data.length) {
+        adminList.innerHTML = `<p class="muted">No listings yet. Add one above!</p>`;
+        return;
+      }
+
+      adminList.innerHTML = data
+        .map(
+          (item) => `
+          <div class="list-item">
+            ${
+              item.image_url
+                ? `<img class="thumb" src="${escapeHtml(item.image_url)}" alt="" />`
+                : `<div class="thumb"></div>`
+            }
+            <div class="item-info">
+              <strong>${escapeHtml(item.title)}</strong>
+              <span>₦${Number(item.price || 0).toLocaleString("en-NG")} • ${escapeHtml(item.status)}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn-secondary" type="button" onclick="toggleStatus('${item.id}', '${item.status}')">
+                ${item.status === "active" ? "Hide" : "Publish"}
+              </button>
+              <button class="btn-danger" type="button" onclick="deleteListing('${item.id}')">
+                Delete
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.toggleStatus = async (id, current) => {
+      const next = current === "active" ? "draft" : "active";
+      const { error } = await db.from("listings").update({ status: next }).eq("id", id);
+      if (error) {
+        showMsg(listMsg, error.message, "error");
+        return;
+      }
+      loadAdminListings();
+    };
+
+    window.deleteListing = async (id) => {
+      if (!confirm("Delete this listing?")) return;
+      const { error } = await db.from("listings").delete().eq("id", id);
+      if (error) {
+        showMsg(listMsg, error.message, "error");
+        return;
+      }
+      loadAdminListings();
+    };
+
+    checkSession();
+  </script>
+</body>
+</html>
