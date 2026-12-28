@@ -3,382 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StarLinkup — Book Celebrity Experiences</title>
+  <title>StarLinkup — Celebrity Experiences</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            canvas: '#f4f8ff',
+            navy: '#0f172a',
+            brand: '#1d4ed8',
+            brandMid: '#2563eb',
+            skyAccent: '#0284c7'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0b0e14;
-      --surface: #131823;
-      --surface-alt: #1b2232;
-      --border: #263044;
-      --text: #f5f7fb;
-      --muted: #98a4bc;
-      --gold: #e6b85c;
-      --gold-dark: #c99a3e;
-      --accent: #3ecf8e;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
+      background: linear-gradient(180deg, #eff6ff 0%, #f4f8ff 340px, #f4f8ff 100%);
+      color: #0f172a;
     }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(11, 14, 20, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    .hero-gradient {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 56%, #0284c7 100%);
+      box-shadow: 0 18px 40px rgba(29, 78, 216, 0.2);
     }
-
-    .nav {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 1rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
+    .card-lift {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-
-    .brand {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+      border-color: #93c5fd;
     }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 220px;
-    }
-
-    .search-input {
-      width: 100%;
-      max-width: 280px;
-      padding: 0.55rem 0.9rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .search-input:focus { border-color: var(--gold); }
-
-    .admin-link {
-      padding: 0.55rem 0.95rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.88rem;
-      white-space: nowrap;
-    }
-
-    .admin-link:hover { color: var(--text); border-color: var(--gold); }
-
-    main {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
-    }
-
-    .hero {
-      margin-bottom: 2rem;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.8rem, 4vw, 2.5rem);
-      margin-bottom: 0.4rem;
-    }
-
-    .hero p { color: var(--muted); max-width: 600px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 1.4rem;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .card:hover { transform: translateY(-2px); border-color: var(--gold); }
-
-    .card-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #0e131d;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-
-    .badge {
-      position: absolute;
-      top: 0.75rem;
-      left: 0.75rem;
-      background: rgba(11, 14, 20, 0.82);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-    }
-
-    .card-body {
-      padding: 1.1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      flex: 1;
-    }
-
-    .card-title { font-size: 1.18rem; font-weight: 700; }
-    .card-desc { color: var(--muted); font-size: 0.88rem; }
-
-    .mode-pills {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      margin-top: 0.35rem;
-    }
-
-    .mode-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.7rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-    }
-
-    .mode-price { color: var(--gold); font-weight: 700; }
-
-    .btn-book {
-      margin-top: auto;
-      padding: 0.75rem 1rem;
-      border: none;
-      border-radius: 9px;
-      background: var(--gold);
-      color: #161206;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .btn-book:hover { background: var(--gold-dark); }
-
-    .state-box {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 3rem 1rem;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
-
-    /* Booking & Paywall Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 520px;
-      width: 100%;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 1.35rem;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .btn-icon {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.3rem;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      margin-bottom: 0.9rem;
-      outline: none;
-    }
-
-    input:focus, select:focus { border-color: var(--gold); }
-
-    .paywall-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-bottom: 1rem;
-      font-size: 0.9rem;
-    }
-
-    .paywall-box strong { color: var(--gold); display: block; margin-bottom: 0.25rem; }
-    .paywall-instructions { white-space: pre-wrap; color: var(--text); }
-
-    .total-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.75rem 0;
-      border-top: 1px solid var(--border);
-      margin-bottom: 0.9rem;
-      font-size: 1.05rem;
-    }
-
-    .total-bar strong { color: var(--gold); font-size: 1.25rem; }
-
-    .msg {
-      padding: 0.65rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      margin-bottom: 0.9rem;
-      display: none;
-    }
-
-    .msg.error { display: block; background: rgba(240, 90, 90, 0.16); color: #ff9c9c; }
-    .msg.ok { display: block; background: rgba(62, 207, 142, 0.16); color: #8ff5c7; }
+    .drawer-backdrop { backdrop-filter: blur(4px); }
   </style>
 </head>
-<body>
-  <header>
-    <nav class="nav">
-      <a class="brand" href="./index.html"><span class="brand-dot"></span> StarLinkup</a>
-      <div class="nav-actions">
-        <input id="searchInput" class="search-input" type="search" placeholder="Search celebrities..." />
-        <a class="admin-link" href="./admin.html">Admin</a>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Topbar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-blue-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-blue-900 rounded-xl">
+        <span class="w-3.5 h-3.5 rounded-full bg-brand ring-4 ring-blue-100"></span>
+        <span>StarLinkup</span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#booking-section" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-sm font-semibold text-navy hover:bg-blue-50 transition">
+          Book Now
+        </a>
+        <a href="./admin.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition">
+          Admin Dashboard
+        </a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <h1>Connect With Your Favorite Celebrities</h1>
-      <p>Choose your preferred experience—voice call, video call, or an in-person meet &amp; greet—and complete your booking securely.</p>
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-12">
+    <!-- Hero Banner -->
+    <section class="hero-gradient rounded-3xl px-6 py-10 sm:px-10 sm:py-12 text-white relative overflow-hidden">
+      <div class="max-w-2xl relative z-10 space-y-4">
+        <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-semibold tracking-wide">
+          <span>Verified Talent</span>
+          <span class="opacity-70">•</span>
+          <span>Voice, Video &amp; Meet &amp; Greet</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Book Direct Moments With Your Favorite Stars
+        </h1>
+        <p class="text-blue-100 text-base sm:text-lg leading-relaxed">
+          Compare Voice Call, Video Call, and Meet &amp; Greet pricing, inspect star profiles, and submit bookings through the active paywall.
+        </p>
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <a href="#celebs-section" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white text-brand font-bold text-sm sm:text-base shadow-sm hover:bg-blue-50 transition">
+            Browse Celebrities
+          </a>
+          <a href="./admin.html" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/25 transition">
+            Open Admin Portal
+          </a>
+        </div>
+      </div>
     </section>
 
-    <section id="celebGrid" class="grid">
-      <div class="state-box">Loading available celebrities...</div>
+    <!-- Celebrities Grid -->
+    <section id="celebs-section" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-blue-950 tracking-tight">Browse Celebrities</h2>
+          <p class="text-sm text-slate-600">Filter by category, check mode pricing, view profiles, or click Book This Star.</p>
+        </div>
+        <span id="celeb-total-label" class="text-xs font-semibold text-brand bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          Loading...
+        </span>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="bg-white border border-blue-100 rounded-2xl p-4 shadow-sm space-y-3.5">
+        <div class="flex flex-col md:flex-row gap-3">
+          <input
+            id="celeb-search"
+            type="search"
+            placeholder="Search by name, category, or bio..."
+            aria-label="Search celebrities"
+            class="flex-1 rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
+          />
+          <label class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sort</span>
+            <select
+              id="celeb-sort"
+              aria-label="Sort celebrities"
+              class="rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm font-semibold text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
+            >
+              <option value="newest">Newest</option>
+              <option value="price-asc">Starting Price: Low to High</option>
+              <option value="price-desc">Starting Price: High to Low</option>
+              <option value="name-asc">Name: A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="category-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter celebrities by category">
+          <button type="button" data-category="All" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white border border-brand transition cursor-pointer">All</button>
+          <button type="button" data-category="Music" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Music</button>
+          <button type="button" data-category="Film & TV" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Film &amp; TV</button>
+          <button type="button" data-category="Sports" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Sports</button>
+          <button type="button" data-category="Creators" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Creators</button>
+        </div>
+      </div>
+
+      <div id="celebs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full bg-white border border-blue-100 rounded-2xl p-8 text-center text-sm text-slate-500">
+          Loading active celebrities...
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking Form + Paywall Sidebar -->
+    <section id="booking-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 bg-white border border-blue-100 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-blue-950 tracking-tight">Book an Interaction</h2>
+          <p class="text-sm text-slate-600 mt-1">Select a celebrity, mode, and admin-configured paywall method, then submit your reference.</p>
+        </div>
+
+        <div id="booking-feedback" class="hidden mb-4 rounded-2xl px-4 py-3 text-sm font-medium"></div>
+
+        <form id="booking-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block space-y-1.5">
+              <span class="text-sm font-semibold text-navy">Celebrity</span>
+              <select id="celeb-select" required class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"></select>
+            </label>
+
+            <label class="block space-y-1.5">
+              <span class="text-sm font-semibold text-navy">Communication Mode</span>
+              <select id="mode-select" required class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"></select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block space-y-1.5">
+              <span class="text-sm font-semibold text-navy">Your Name</span>
+              <input id="fan-name" type="text" required placeholder="Amaka Okafor" class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100" />
+            </label>
+
+            <label class="block space-y-1.5">
+              <span class="text-sm font-semibold text-navy">Your Email</span>
+              <input id="fan-email" type="email" required placeholder="amaka@example.com" class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100" />
+            </label>
+          </div>
+
+          <label class="block space-y-1.5">
+            <span class="text-sm font-semibold text-navy">Paywall Payment Method</span>
+            <select id="payment-select" required class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"></select>
+          </label>
+
+          <div id="paywall-instructions-box" class="hidden rounded-2xl border border-blue-200 bg-blue-50/70 p-4 space-y-1">
+            <p id="paywall-title" class="text-xs font-extrabold uppercase tracking-wider text-brand"></p>
+            <p id="paywall-instructions" class="text-sm text-navy whitespace-pre-wrap"></p>
+          </div>
+
+          <label class="block space-y-1.5">
+            <span class="text-sm font-semibold text-navy">Payment Reference / Receipt or Gift Card Code</span>
+            <input id="payment-ref" type="text" required placeholder="Transaction ID, Cash App tag, or card code" class="w-full rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100" />
+          </label>
+
+          <button id="submit-booking-btn" type="submit" class="w-full rounded-xl bg-brand text-white font-bold py-3.5 text-sm sm:text-base hover:bg-blue-800 transition cursor-pointer">
+            Submit Booking &amp; Payment Proof
+          </button>
+        </form>
+      </div>
+
+      <!-- Summary Sidebar -->
+      <aside class="lg:col-span-5 bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-5">
+        <h3 class="text-lg font-extrabold text-blue-950">Booking Summary</h3>
+
+        <div id="summary-celeb-box" class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-blue-50/60 border border-blue-100">
+          <div class="w-12 h-12 rounded-2xl bg-brand text-white font-extrabold flex items-center justify-center shrink-0">SL</div>
+          <div>
+            <p class="font-bold text-navy">Select a celebrity</p>
+            <p class="text-xs text-slate-500">Live pricing from Supabase</p>
+          </div>
+        </div>
+
+        <dl class="space-y-3 text-sm border-t border-blue-100 pt-4">
+          <div class="flex justify-between gap-2">
+            <dt class="text-slate-500">Mode</dt>
+            <dd id="summary-mode" class="font-semibold text-navy">—</dd>
+          </div>
+          <div class="flex justify-between gap-2">
+            <dt class="text-slate-500">Payment Method</dt>
+            <dd id="summary-payment" class="font-semibold text-navy">—</dd>
+          </div>
+          <div class="flex justify-between gap-2 pt-3 border-t border-blue-100 text-base">
+            <dt class="font-bold text-navy">Total Due</dt>
+            <dd id="summary-price" class="font-extrabold text-brand">$0</dd>
+          </div>
+        </dl>
+      </aside>
     </section>
   </main>
 
-  <!-- Booking & Paywall Modal -->
-  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalCelebName">Book Experience</h2>
-        <button id="closeModalBtn" class="btn-icon" type="button">✕</button>
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <div id="profile-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-950/50"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-lg bg-white border border-blue-100 rounded-3xl shadow-2xl overflow-hidden">
+        <div id="profile-banner" class="aspect-[16/9] bg-blue-50 overflow-hidden"></div>
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="profile-category" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand border border-blue-100 mb-1"></span>
+              <h3 id="profile-name" class="text-2xl font-extrabold text-navy"></h3>
+            </div>
+            <button id="close-profile-btn" type="button" class="rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-700 bg-blue-50 hover:bg-blue-100 cursor-pointer">
+              Close
+            </button>
+          </div>
+          <p id="profile-bio" class="text-sm text-slate-600 leading-relaxed"></p>
+          <div id="profile-modes" class="space-y-2 text-sm"></div>
+          <button id="profile-book-btn" type="button" class="w-full rounded-xl bg-brand text-white font-bold py-3 text-sm hover:bg-blue-800 transition cursor-pointer">
+            Book This Star
+          </button>
+        </div>
       </div>
-
-      <div id="bookingMsg" class="msg"></div>
-
-      <form id="bookingForm">
-        <label for="modeSelect">Select Mode of Communication</label>
-        <select id="modeSelect" required></select>
-
-        <label for="fanName">Your Full Name</label>
-        <input id="fanName" type="text" required placeholder="e.g. Chinedu Okafor" />
-
-        <label for="fanEmail">Your Email Address</label>
-        <input id="fanEmail" type="email" required placeholder="you@example.com" />
-
-        <label for="paymentSelect">Payment Method</label>
-        <select id="paymentSelect" required></select>
-
-        <div id="paywallBox" class="paywall-box" style="display: none;">
-          <strong id="paywallTitle"></strong>
-          <div id="paywallInstructions" class="paywall-instructions"></div>
-        </div>
-
-        <label for="paymentRef">Payment Reference / Proof Note (Transaction ID or Gift Card Code)</label>
-        <input id="paymentRef" type="text" required placeholder="Enter transaction ID, sender tag, or code" />
-
-        <div class="total-bar">
-          <span>Amount Due</span>
-          <strong id="totalAmount">$0</strong>
-        </div>
-
-        <button id="submitBookingBtn" class="btn-book" type="submit" style="width: 100%;">
-          Confirm &amp; Submit Booking
-        </button>
-      </form>
     </div>
   </div>
 
@@ -389,18 +264,13 @@
 
     let celebrities = [];
     let paymentMethods = [];
-    let activeCeleb = null;
+    const browseState = { search: "", category: "All", sort: "newest" };
 
-    const grid = document.getElementById("celebGrid");
-    const searchInput = document.getElementById("searchInput");
-    const modal = document.getElementById("bookingModal");
-    const modeSelect = document.getElementById("modeSelect");
-    const paymentSelect = document.getElementById("paymentSelect");
-    const paywallBox = document.getElementById("paywallBox");
-    const paywallTitle = document.getElementById("paywallTitle");
-    const paywallInstructions = document.getElementById("paywallInstructions");
-    const totalAmount = document.getElementById("totalAmount");
-    const bookingMsg = document.getElementById("bookingMsg");
+    const grid = document.getElementById("celebs-grid");
+    const totalLabel = document.getElementById("celeb-total-label");
+    const celebSelect = document.getElementById("celeb-select");
+    const modeSelect = document.getElementById("mode-select");
+    const paymentSelect = document.getElementById("payment-select");
 
     function money(val) {
       if (val === null || val === undefined || val === "") return null;
@@ -409,166 +279,251 @@
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
-    function getModesFor(celeb) {
+    function getModes(c) {
       const modes = [];
-      if (celeb.voice_call_price != null) modes.push({ name: "Voice Call", price: Number(celeb.voice_call_price) });
-      if (celeb.video_call_price != null) modes.push({ name: "Video Call", price: Number(celeb.video_call_price) });
-      if (celeb.meet_greet_price != null) modes.push({ name: "Meet & Greet", price: Number(celeb.meet_greet_price) });
-      if (!modes.length && celeb.price != null) modes.push({ name: "Meet & Greet", price: Number(celeb.price) });
+      if (c.voice_call_price != null) modes.push({ name: "Voice Call", price: Number(c.voice_call_price) });
+      if (c.video_call_price != null) modes.push({ name: "Video Call", price: Number(c.video_call_price) });
+      if (c.meet_greet_price != null) modes.push({ name: "Meet & Greet", price: Number(c.meet_greet_price) });
+      if (!modes.length && c.price != null) modes.push({ name: "Meet & Greet", price: Number(c.price) });
       return modes;
     }
 
-    function renderGrid(list) {
-      if (!list.length) {
-        grid.innerHTML = `<div class="state-box">No celebrities available right now. Check back soon!</div>`;
+    function getStartingPrice(c) {
+      const modes = getModes(c);
+      return modes.length ? Math.min(...modes.map(m => m.price)) : 0;
+    }
+
+    function getFiltered() {
+      const term = browseState.search.trim().toLowerCase();
+      let list = celebrities.filter(c => {
+        const catOk = browseState.category === "All" || (c.category || "Celebrity").toLowerCase() === browseState.category.toLowerCase();
+        const searchOk = !term ||
+          (c.title || "").toLowerCase().includes(term) ||
+          (c.category || "").toLowerCase().includes(term) ||
+          (c.description || "").toLowerCase().includes(term);
+        return catOk && searchOk;
+      });
+
+      if (browseState.sort === "price-asc") list = [...list].sort((a, b) => getStartingPrice(a) - getStartingPrice(b));
+      else if (browseState.sort === "price-desc") list = [...list].sort((a, b) => getStartingPrice(b) - getStartingPrice(a));
+      else if (browseState.sort === "name-asc") list = [...list].sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+      return list;
+    }
+
+    function renderGrid() {
+      const filtered = getFiltered();
+      totalLabel.textContent = `${filtered.length} of ${celebrities.length} Stars Shown`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities match your current filter.</div>`;
         return;
       }
 
-      grid.innerHTML = list.map((c) => {
-        const modes = getModesFor(c);
+      grid.innerHTML = filtered.map(c => {
+        const modes = getModes(c);
         return `
-          <article class="card">
-            <div class="card-img-wrap">
-              <span class="badge">${escapeHtml(c.category || "Celebrity")}</span>
-              ${c.image_url ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" loading="lazy" />` : `<span style="color:var(--muted)">No photo</span>`}
-            </div>
-            <div class="card-body">
-              <h3 class="card-title">${escapeHtml(c.title)}</h3>
-              <p class="card-desc">${escapeHtml(c.description || "")}</p>
-              <div class="mode-pills">
-                ${modes.map(m => `
-                  <div class="mode-row">
-                    <span>${escapeHtml(m.name)}</span>
-                    <span class="mode-price">${money(m.price)}</span>
-                  </div>
-                `).join("")}
+          <article class="card-lift bg-white border border-blue-100 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="aspect-[4/3] bg-blue-50 overflow-hidden">
+                ${c.image_url
+                  ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                  : `<div class="w-full h-full flex items-center justify-center text-xs font-semibold text-slate-400">No Photo</div>`}
               </div>
-              <button class="btn-book" type="button" onclick="openBooking('${c.id}')">
-                Book Session
-              </button>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand border border-blue-100">${escapeHtml(c.category || "Celebrity")}</span>
+                  <span class="text-xs font-extrabold text-brand">From ${money(getStartingPrice(c))}</span>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-navy">${escapeHtml(c.title)}</h3>
+                  <p class="text-sm text-slate-600 mt-1 line-clamp-2">${escapeHtml(c.description || "")}</p>
+                </div>
+                <div class="space-y-1.5 pt-1">
+                  ${modes.map(m => `
+                    <div class="flex justify-between text-xs bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-1.5">
+                      <span class="font-medium text-navy">${escapeHtml(m.name)}</span>
+                      <span class="font-bold text-brand">${money(m.price)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+            <div class="px-4 pb-4 grid grid-cols-2 gap-2">
+              <button type="button" onclick="openProfile('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-navy bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">View Profile</button>
+              <button type="button" onclick="selectCeleb('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand hover:bg-blue-800 transition cursor-pointer">Book This Star</button>
             </div>
           </article>
         `;
       }).join("");
     }
 
-    window.openBooking = (id) => {
-      activeCeleb = celebrities.find(c => String(c.id) === String(id));
-      if (!activeCeleb) return;
+    function populateSelects(selectedId) {
+      const current = selectedId || celebSelect.value || celebrities[0]?.id;
+      celebSelect.innerHTML = celebrities.map(c =>
+        `<option value="${escapeHtml(c.id)}" ${String(c.id) === String(current) ? "selected" : ""}>${escapeHtml(c.title)} (${escapeHtml(c.category || "Celebrity")})</option>`
+      ).join("");
 
-      document.getElementById("modalCelebName").textContent = `Book ${activeCeleb.title}`;
-      bookingMsg.className = "msg";
-      bookingMsg.textContent = "";
+      paymentSelect.innerHTML = paymentMethods.length
+        ? paymentMethods.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.method_type)} — ${escapeHtml(p.label)}</option>`).join("")
+        : `<option value="">No paywall methods configured</option>`;
 
-      const modes = getModesFor(activeCeleb);
-      modeSelect.innerHTML = modes.map(m => `<option value="${escapeHtml(m.name)}" data-price="${m.price}">${escapeHtml(m.name)} — ${money(m.price)}</option>`).join("");
-      updateTotal();
-
-      if (paymentMethods.length) {
-        paymentSelect.innerHTML = paymentMethods.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.method_type)} — ${escapeHtml(p.label)}</option>`).join("");
-        updatePaywallInfo();
-      } else {
-        paymentSelect.innerHTML = `<option value="">No payment methods configured yet</option>`;
-        paywallBox.style.display = "none";
-      }
-
-      modal.classList.add("open");
-    };
-
-    function updateTotal() {
-      const opt = modeSelect.options[modeSelect.selectedIndex];
-      const price = opt ? Number(opt.dataset.price || 0) : 0;
-      totalAmount.textContent = money(price) || "$0";
+      syncModesAndSummary();
     }
 
-    function updatePaywallInfo() {
-      const selected = paymentMethods.find(p => String(p.id) === paymentSelect.value);
-      if (!selected) {
-        paywallBox.style.display = "none";
+    function syncModesAndSummary() {
+      const celeb = celebrities.find(c => String(c.id) === celebSelect.value) || celebrities[0];
+      const box = document.getElementById("summary-celeb-box");
+      const payBox = document.getElementById("paywall-instructions-box");
+
+      if (!celeb) {
+        modeSelect.innerHTML = "";
+        document.getElementById("summary-price").textContent = "$0";
         return;
       }
-      paywallTitle.textContent = `${selected.method_type} (${selected.label})`;
-      paywallInstructions.textContent = selected.instructions;
-      paywallBox.style.display = "block";
+
+      const prevMode = modeSelect.value;
+      const modes = getModes(celeb);
+      modeSelect.innerHTML = modes.map(m =>
+        `<option value="${escapeHtml(m.name)}" data-price="${m.price}" ${m.name === prevMode ? "selected" : ""}>${escapeHtml(m.name)} — ${money(m.price)}</option>`
+      ).join("");
+
+      const activeModeOpt = modeSelect.options[modeSelect.selectedIndex];
+      const price = activeModeOpt ? Number(activeModeOpt.dataset.price || 0) : 0;
+      const pm = paymentMethods.find(p => String(p.id) === paymentSelect.value);
+
+      box.innerHTML = `
+        ${celeb.image_url
+          ? `<img src="${escapeHtml(celeb.image_url)}" alt="" class="w-12 h-12 rounded-2xl object-cover shrink-0" />`
+          : `<div class="w-12 h-12 rounded-2xl bg-brand text-white font-extrabold flex items-center justify-center shrink-0">SL</div>`}
+        <div>
+          <p class="font-bold text-navy">${escapeHtml(celeb.title)}</p>
+          <p class="text-xs text-slate-500">${escapeHtml(celeb.category || "Celebrity")}</p>
+        </div>
+      `;
+
+      document.getElementById("summary-mode").textContent = modeSelect.value || "—";
+      document.getElementById("summary-payment").textContent = pm ? `${pm.method_type} (${pm.label})` : "—";
+      document.getElementById("summary-price").textContent = money(price) || "$0";
+
+      if (pm) {
+        document.getElementById("paywall-title").textContent = `${pm.method_type} — ${pm.label}`;
+        document.getElementById("paywall-instructions").textContent = pm.instructions;
+        payBox.classList.remove("hidden");
+      } else {
+        payBox.classList.add("hidden");
+      }
     }
 
-    modeSelect.addEventListener("change", updateTotal);
-    paymentSelect.addEventListener("change", updatePaywallInfo);
+    window.selectCeleb = (id) => {
+      celebSelect.value = id;
+      syncModesAndSummary();
+      document.getElementById("booking-section").scrollIntoView({ behavior: "smooth" });
+    };
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    window.openProfile = (id) => {
+      const c = celebrities.find(x => String(x.id) === String(id));
+      if (!c) return;
+      document.getElementById("profile-banner").innerHTML = c.image_url
+        ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" />`
+        : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No Photo</div>`;
+      document.getElementById("profile-category").textContent = c.category || "Celebrity";
+      document.getElementById("profile-name").textContent = c.title;
+      document.getElementById("profile-bio").textContent = c.description || "No bio provided.";
+      document.getElementById("profile-modes").innerHTML = getModes(c).map(m =>
+        `<div class="flex justify-between rounded-xl bg-blue-50 border border-blue-100 px-3.5 py-2"><span>${escapeHtml(m.name)}</span><strong class="text-brand">${money(m.price)}</strong></div>`
+      ).join("");
+      document.getElementById("profile-book-btn").onclick = () => {
+        document.getElementById("profile-modal").classList.add("hidden");
+        window.selectCeleb(c.id);
+      };
+      document.getElementById("profile-modal").classList.remove("hidden");
+    };
 
-    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+    document.getElementById("close-profile-btn").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
+    document.getElementById("profile-backdrop").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
+
+    document.getElementById("celeb-search").addEventListener("input", e => { browseState.search = e.target.value; renderGrid(); });
+    document.getElementById("celeb-sort").addEventListener("change", e => { browseState.sort = e.target.value; renderGrid(); });
+    document.querySelectorAll(".cat-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        browseState.category = pill.dataset.category;
+        document.querySelectorAll(".cat-pill").forEach(b => {
+          const active = b === pill;
+          b.className = active
+            ? "cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white border border-brand transition cursor-pointer"
+            : "cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer";
+        });
+        renderGrid();
+      });
+    });
+
+    celebSelect.addEventListener("change", syncModesAndSummary);
+    modeSelect.addEventListener("change", syncModesAndSummary);
+    paymentSelect.addEventListener("change", syncModesAndSummary);
+
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!activeCeleb) return;
+      const feedback = document.getElementById("booking-feedback");
+      const btn = document.getElementById("submit-booking-btn");
+      const celeb = celebrities.find(c => String(c.id) === celebSelect.value);
+      const pm = paymentMethods.find(p => String(p.id) === paymentSelect.value);
+      const modeOpt = modeSelect.options[modeSelect.selectedIndex];
 
-      const btn = document.getElementById("submitBookingBtn");
+      if (!celeb || !pm) {
+        feedback.className = "mb-4 rounded-2xl px-4 py-3 text-sm font-medium bg-red-50 text-red-700 border border-red-200";
+        feedback.textContent = "Please ensure a celebrity and active paywall payment method are selected.";
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Submitting...";
 
       try {
-        const modeOpt = modeSelect.options[modeSelect.selectedIndex];
-        const communication_mode = modeSelect.value;
-        const amount = Number(modeOpt?.dataset.price || 0);
-        const pm = paymentMethods.find(p => String(p.id) === paymentSelect.value);
-        if (!pm) throw new Error("No active payment method selected.");
-
-        const payload = {
-          listing_id: activeCeleb.id,
-          celebrity_name: activeCeleb.title,
-          fan_name: document.getElementById("fanName").value.trim(),
-          fan_email: document.getElementById("fanEmail").value.trim(),
-          communication_mode,
-          amount,
+        const { error } = await db.from("bookings").insert([{
+          listing_id: celeb.id,
+          celebrity_name: celeb.title,
+          fan_name: document.getElementById("fan-name").value.trim(),
+          fan_email: document.getElementById("fan-email").value.trim(),
+          communication_mode: modeSelect.value,
+          amount: Number(modeOpt?.dataset.price || 0),
           payment_method: `${pm.method_type} (${pm.label})`,
-          payment_reference: document.getElementById("paymentRef").value.trim(),
+          payment_reference: document.getElementById("payment-ref").value.trim(),
           status: "pending"
-        };
-
-        const { error } = await db.from("bookings").insert([payload]);
+        }]);
         if (error) throw error;
 
         e.target.reset();
-        bookingMsg.className = "msg ok";
-        bookingMsg.textContent = "Booking submitted! We will verify your payment reference and email your session details.";
+        populateSelects(celeb.id);
+        feedback.className = "mb-4 rounded-2xl px-4 py-3 text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+        feedback.textContent = "Booking submitted! Your payment reference is now pending admin verification.";
       } catch (err) {
-        bookingMsg.className = "msg error";
-        bookingMsg.textContent = err.message || "Could not submit booking.";
+        feedback.className = "mb-4 rounded-2xl px-4 py-3 text-sm font-medium bg-red-50 text-red-700 border border-red-200";
+        feedback.textContent = err.message || "Could not submit booking.";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Confirm & Submit Booking";
+        btn.textContent = "Submit Booking & Payment Proof";
       }
     });
 
-    searchInput.addEventListener("input", () => {
-      const q = searchInput.value.trim().toLowerCase();
-      renderGrid(celebrities.filter(c =>
-        (c.title || "").toLowerCase().includes(q) ||
-        (c.category || "").toLowerCase().includes(q)
-      ));
-    });
-
     async function init() {
-      const [celebsRes, payRes] = await Promise.all([
+      const [cRes, pRes] = await Promise.all([
         db.from("listings").select("*").eq("status", "active").order("created_at", { ascending: false }),
         db.from("payment_methods").select("*").eq("is_active", true).order("created_at", { ascending: true })
       ]);
 
-      if (celebsRes.error) {
-        grid.innerHTML = `<div class="state-box">Error loading celebrities: ${escapeHtml(celebsRes.error.message)}</div>`;
+      if (cRes.error) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-red-200 rounded-2xl p-6 text-center text-sm text-red-700">${escapeHtml(cRes.error.message)}</div>`;
         return;
       }
 
-      celebrities = celebsRes.data || [];
-      paymentMethods = payRes.data || [];
-      renderGrid(celebrities);
+      celebrities = cRes.data || [];
+      paymentMethods = pRes.data || [];
+      renderGrid();
+      populateSelects();
     }
 
     init();
