@@ -96,7 +96,7 @@
     <section id="celebs-section" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-extrabold text-blue-950 tracking-tight">Browse Celebrities</h2>
+          <h2 id="celebs-heading" class="text-2xl font-extrabold text-blue-950 tracking-tight">Top Celebrities</h2>
           <p class="text-sm text-slate-600">Filter by category, check mode pricing, view profiles, or click Book This Star.</p>
         </div>
         <span id="celeb-total-label" class="text-xs font-semibold text-brand bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
@@ -142,6 +142,17 @@
         <div class="col-span-full bg-white border border-blue-100 rounded-2xl p-8 text-center text-sm text-slate-500">
           Loading active celebrities...
         </div>
+      </div>
+
+      <!-- View All / Show Top 10 Button -->
+      <div id="view-all-wrap" class="hidden flex justify-center pt-2">
+        <button
+          id="view-all-btn"
+          type="button"
+          class="px-6 py-3 rounded-xl text-sm font-bold bg-white text-brand border-2 border-blue-200 hover:bg-blue-50 hover:border-brand transition shadow-sm cursor-pointer"
+        >
+          View All Celebrities
+        </button>
       </div>
     </section>
 
@@ -209,7 +220,7 @@
           <div class="w-12 h-12 rounded-2xl bg-brand text-white font-extrabold flex items-center justify-center shrink-0">SL</div>
           <div>
             <p class="font-bold text-navy">Select a celebrity</p>
-            <p class="text-xs text-slate-500">Live pricing from Supabase</p>
+            <p class="text-xs text-slate-500">Verified Celebrity Booking</p>
           </div>
         </div>
 
@@ -262,12 +273,17 @@
     const SUPABASE_KEY = "sb_publishable_0ZlJIuHnnZX7WbqGZRtaYA_R6IhoPws";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const TOP_LIMIT = 10;
+    let showAll = false;
     let celebrities = [];
     let paymentMethods = [];
     const browseState = { search: "", category: "All", sort: "newest" };
 
     const grid = document.getElementById("celebs-grid");
+    const heading = document.getElementById("celebs-heading");
     const totalLabel = document.getElementById("celeb-total-label");
+    const viewAllWrap = document.getElementById("view-all-wrap");
+    const viewAllBtn = document.getElementById("view-all-btn");
     const celebSelect = document.getElementById("celeb-select");
     const modeSelect = document.getElementById("mode-select");
     const paymentSelect = document.getElementById("payment-select");
@@ -316,14 +332,30 @@
 
     function renderGrid() {
       const filtered = getFiltered();
-      totalLabel.textContent = `${filtered.length} of ${celebrities.length} Stars Shown`;
+      const isFiltering = browseState.search.trim() !== "" || browseState.category !== "All";
+      const toDisplay = (showAll || isFiltering) ? filtered : filtered.slice(0, TOP_LIMIT);
 
-      if (!filtered.length) {
+      if (showAll || isFiltering) {
+        heading.textContent = isFiltering ? "Matching Celebrities" : "All Celebrities";
+        totalLabel.textContent = `${toDisplay.length} of ${celebrities.length} Stars Shown`;
+      } else {
+        heading.textContent = "Top Celebrities";
+        totalLabel.textContent = `Showing ${toDisplay.length} of ${filtered.length} Stars`;
+      }
+
+      if (!isFiltering && filtered.length > TOP_LIMIT) {
+        viewAllWrap.classList.remove("hidden");
+        viewAllBtn.textContent = showAll ? "Show Top 10 Only" : `View All Celebrities (${filtered.length})`;
+      } else {
+        viewAllWrap.classList.add("hidden");
+      }
+
+      if (!toDisplay.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities match your current filter.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(c => {
+      grid.innerHTML = toDisplay.map(c => {
         const modes = getModes(c);
         return `
           <article class="card-lift bg-white border border-blue-100 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm">
@@ -360,6 +392,14 @@
         `;
       }).join("");
     }
+
+    viewAllBtn.addEventListener("click", () => {
+      showAll = !showAll;
+      renderGrid();
+      if (!showAll) {
+        document.getElementById("celebs-section").scrollIntoView({ behavior: "smooth" });
+      }
+    });
 
     function populateSelects(selectedId) {
       const current = selectedId || celebSelect.value || celebrities[0]?.id;
