@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StarLinkup — Storefront</title>
+  <title>StarLinkup — Book Celebrity Experiences</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131926;
-      --surface-hover: #1a2234;
-      --border: #243047;
-      --text: #f3f6fc;
-      --muted: #9aa7bd;
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-alt: #1b2232;
+      --border: #263044;
+      --text: #f5f7fb;
+      --muted: #98a4bc;
+      --gold: #e6b85c;
+      --gold-dark: #c99a3e;
       --accent: #3ecf8e;
-      --accent-dark: #28a86f;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,13 +32,13 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: rgba(11, 15, 25, 0.9);
+      background: rgba(11, 14, 20, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
     .nav {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 1rem 1.25rem;
       display: flex;
@@ -48,8 +49,8 @@
     }
 
     .brand {
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.3rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
@@ -58,12 +59,11 @@
       gap: 0.5rem;
     }
 
-    .brand span {
-      display: inline-block;
+    .brand-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--gold);
     }
 
     .nav-actions {
@@ -77,7 +77,7 @@
 
     .search-input {
       width: 100%;
-      max-width: 300px;
+      max-width: 280px;
       padding: 0.55rem 0.9rem;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -87,7 +87,7 @@
       outline: none;
     }
 
-    .search-input:focus { border-color: var(--accent); }
+    .search-input:focus { border-color: var(--gold); }
 
     .admin-link {
       padding: 0.55rem 0.95rem;
@@ -95,18 +95,14 @@
       border: 1px solid var(--border);
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       white-space: nowrap;
-      transition: 0.15s ease;
     }
 
-    .admin-link:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
+    .admin-link:hover { color: var(--text); border-color: var(--gold); }
 
     main {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 2rem 1.25rem 4rem;
     }
@@ -116,87 +112,100 @@
     }
 
     .hero h1 {
-      font-size: clamp(1.7rem, 4vw, 2.4rem);
-      margin-bottom: 0.35rem;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin-bottom: 0.4rem;
     }
 
-    .hero p {
-      color: var(--muted);
-      font-size: 1rem;
-    }
+    .hero p { color: var(--muted); max-width: 600px; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.4rem;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-    }
+    .card:hover { transform: translateY(-2px); border-color: var(--gold); }
 
     .card-img-wrap {
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #0f1522;
+      background: #0e131d;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      position: relative;
     }
 
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
-    .no-img {
-      color: var(--muted);
-      font-size: 0.85rem;
+    .badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      background: rgba(11, 14, 20, 0.82);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
     }
 
     .card-body {
-      padding: 1rem;
+      padding: 1.1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.6rem;
       flex: 1;
     }
 
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 600;
+    .card-title { font-size: 1.18rem; font-weight: 700; }
+    .card-desc { color: var(--muted); font-size: 0.88rem; }
+
+    .mode-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
     }
 
-    .card-desc {
-      color: var(--muted);
-      font-size: 0.9rem;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    .mode-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
     }
 
-    .card-price {
+    .mode-price { color: var(--gold); font-weight: 700; }
+
+    .btn-book {
       margin-top: auto;
-      padding-top: 0.5rem;
-      font-size: 1.1rem;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #161206;
       font-weight: 700;
-      color: var(--accent);
+      font-size: 0.95rem;
+      cursor: pointer;
     }
+
+    .btn-book:hover { background: var(--gold-dark); }
 
     .state-box {
       grid-column: 1 / -1;
@@ -208,11 +217,11 @@
       border-radius: 12px;
     }
 
-    /* Modal */
+    /* Booking & Paywall Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
@@ -226,64 +235,94 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      max-width: 540px;
+      max-width: 520px;
       width: 100%;
-      overflow: hidden;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
+      padding: 1.35rem;
     }
 
-    .modal img {
-      width: 100%;
-      max-height: 300px;
-      object-fit: cover;
-      background: #0f1522;
-    }
-
-    .modal-content {
-      padding: 1.25rem;
+    .modal-header {
       display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
     }
 
-    .modal-price {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .modal-desc {
-      color: var(--muted);
-      white-space: pre-wrap;
-    }
-
-    .btn-close {
-      margin-top: 0.5rem;
-      padding: 0.65rem 1rem;
-      border: none;
+    .btn-icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      background: var(--accent);
-      color: #062116;
-      font-weight: 600;
       cursor: pointer;
+      font-size: 1rem;
     }
 
-    .btn-close:hover { background: var(--accent-dark); }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--gold); }
+
+    .paywall-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .paywall-box strong { color: var(--gold); display: block; margin-bottom: 0.25rem; }
+    .paywall-instructions { white-space: pre-wrap; color: var(--text); }
+
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-top: 1px solid var(--border);
+      margin-bottom: 0.9rem;
+      font-size: 1.05rem;
+    }
+
+    .total-bar strong { color: var(--gold); font-size: 1.25rem; }
+
+    .msg {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 0.9rem;
+      display: none;
+    }
+
+    .msg.error { display: block; background: rgba(240, 90, 90, 0.16); color: #ff9c9c; }
+    .msg.ok { display: block; background: rgba(62, 207, 142, 0.16); color: #8ff5c7; }
   </style>
 </head>
 <body>
   <header>
     <nav class="nav">
-      <a class="brand" href="./index.html"><span></span> StarLinkup</a>
+      <a class="brand" href="./index.html"><span class="brand-dot"></span> StarLinkup</a>
       <div class="nav-actions">
-        <input
-          id="searchInput"
-          class="search-input"
-          type="search"
-          placeholder="Search listings..."
-          aria-label="Search listings"
-        />
+        <input id="searchInput" class="search-input" type="search" placeholder="Search celebrities..." />
         <a class="admin-link" href="./admin.html">Admin</a>
       </div>
     </nav>
@@ -291,49 +330,81 @@
 
   <main>
     <section class="hero">
-      <h1>Explore Listings</h1>
-      <p>Live items from StarLinkup, updated directly from our inventory.</p>
+      <h1>Connect With Your Favorite Celebrities</h1>
+      <p>Choose your preferred experience—voice call, video call, or an in-person meet &amp; greet—and complete your booking securely.</p>
     </section>
 
-    <section id="listingsGrid" class="grid">
-      <div class="state-box">Loading listings...</div>
+    <section id="celebGrid" class="grid">
+      <div class="state-box">Loading available celebrities...</div>
     </section>
   </main>
 
-  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Booking & Paywall Modal -->
+  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
-      <div id="modalImageWrap"></div>
-      <div class="modal-content">
-        <h2 id="modalTitle"></h2>
-        <div id="modalPrice" class="modal-price"></div>
-        <p id="modalDesc" class="modal-desc"></p>
-        <button id="closeModalBtn" class="btn-close" type="button">Close</button>
+      <div class="modal-header">
+        <h2 id="modalCelebName">Book Experience</h2>
+        <button id="closeModalBtn" class="btn-icon" type="button">✕</button>
       </div>
+
+      <div id="bookingMsg" class="msg"></div>
+
+      <form id="bookingForm">
+        <label for="modeSelect">Select Mode of Communication</label>
+        <select id="modeSelect" required></select>
+
+        <label for="fanName">Your Full Name</label>
+        <input id="fanName" type="text" required placeholder="e.g. Chinedu Okafor" />
+
+        <label for="fanEmail">Your Email Address</label>
+        <input id="fanEmail" type="email" required placeholder="you@example.com" />
+
+        <label for="paymentSelect">Payment Method</label>
+        <select id="paymentSelect" required></select>
+
+        <div id="paywallBox" class="paywall-box" style="display: none;">
+          <strong id="paywallTitle"></strong>
+          <div id="paywallInstructions" class="paywall-instructions"></div>
+        </div>
+
+        <label for="paymentRef">Payment Reference / Proof Note (Transaction ID or Gift Card Code)</label>
+        <input id="paymentRef" type="text" required placeholder="Enter transaction ID, sender tag, or code" />
+
+        <div class="total-bar">
+          <span>Amount Due</span>
+          <strong id="totalAmount">$0</strong>
+        </div>
+
+        <button id="submitBookingBtn" class="btn-book" type="submit" style="width: 100%;">
+          Confirm &amp; Submit Booking
+        </button>
+      </form>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://bliizojrrvlejgghcclg.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_0ZlJIuHnnZX7WbqGZRtaYA_R6IhoPws";
-
+    const SUPABASE_URL = "https://bliizojrrvlejgghec1g.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_OZ1JIuHnnZX7wbqGZRtaya_R6IhoPws";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const grid = document.getElementById("listingsGrid");
+    let celebrities = [];
+    let paymentMethods = [];
+    let activeCeleb = null;
+
+    const grid = document.getElementById("celebGrid");
     const searchInput = document.getElementById("searchInput");
-    const modal = document.getElementById("detailModal");
-    const modalImageWrap = document.getElementById("modalImageWrap");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalPrice = document.getElementById("modalPrice");
-    const modalDesc = document.getElementById("modalDesc");
-    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modal = document.getElementById("bookingModal");
+    const modeSelect = document.getElementById("modeSelect");
+    const paymentSelect = document.getElementById("paymentSelect");
+    const paywallBox = document.getElementById("paywallBox");
+    const paywallTitle = document.getElementById("paywallTitle");
+    const paywallInstructions = document.getElementById("paywallInstructions");
+    const totalAmount = document.getElementById("totalAmount");
+    const bookingMsg = document.getElementById("bookingMsg");
 
-    let allListings = [];
-
-    function formatPrice(val) {
-      if (val === null || val === undefined || val === "") return "Contact for price";
-      const num = Number(val);
-      if (Number.isNaN(num)) return String(val);
-      return "₦" + num.toLocaleString("en-NG", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    function money(val) {
+      if (val === null || val === undefined || val === "") return null;
+      return "$" + Number(val).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
     function escapeHtml(str) {
@@ -345,91 +416,162 @@
         .replace(/'/g, "&#039;");
     }
 
-    function openModal(item) {
-      modalTitle.textContent = item.title || "Untitled";
-      modalPrice.textContent = formatPrice(item.price);
-      modalDesc.textContent = item.description || "No description provided.";
-      modalImageWrap.innerHTML = item.image_url
-        ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" />`
-        : "";
-      modal.classList.add("open");
+    function getModesFor(celeb) {
+      const modes = [];
+      if (celeb.voice_call_price != null) modes.push({ name: "Voice Call", price: Number(celeb.voice_call_price) });
+      if (celeb.video_call_price != null) modes.push({ name: "Video Call", price: Number(celeb.video_call_price) });
+      if (celeb.meet_greet_price != null) modes.push({ name: "Meet & Greet", price: Number(celeb.meet_greet_price) });
+      if (!modes.length && celeb.price != null) modes.push({ name: "Meet & Greet", price: Number(celeb.price) });
+      return modes;
     }
 
-    function closeModal() {
-      modal.classList.remove("open");
-    }
-
-    closeModalBtn.addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    function renderListings(items) {
-      if (!items.length) {
-        grid.innerHTML = `<div class="state-box">No active listings found yet.</div>`;
+    function renderGrid(list) {
+      if (!list.length) {
+        grid.innerHTML = `<div class="state-box">No celebrities available right now. Check back soon!</div>`;
         return;
       }
 
-      grid.innerHTML = items
-        .map(
-          (item) => `
-          <article class="card" data-id="${escapeHtml(item.id)}">
+      grid.innerHTML = list.map((c) => {
+        const modes = getModesFor(c);
+        return `
+          <article class="card">
             <div class="card-img-wrap">
-              ${
-                item.image_url
-                  ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy" />`
-                  : `<span class="no-img">No image</span>`
-              }
+              <span class="badge">${escapeHtml(c.category || "Celebrity")}</span>
+              ${c.image_url ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" loading="lazy" />` : `<span style="color:var(--muted)">No photo</span>`}
             </div>
             <div class="card-body">
-              <h3 class="card-title">${escapeHtml(item.title)}</h3>
-              <p class="card-desc">${escapeHtml(item.description || "")}</p>
-              <div class="card-price">${formatPrice(item.price)}</div>
+              <h3 class="card-title">${escapeHtml(c.title)}</h3>
+              <p class="card-desc">${escapeHtml(c.description || "")}</p>
+              <div class="mode-pills">
+                ${modes.map(m => `
+                  <div class="mode-row">
+                    <span>${escapeHtml(m.name)}</span>
+                    <span class="mode-price">${money(m.price)}</span>
+                  </div>
+                `).join("")}
+              </div>
+              <button class="btn-book" type="button" onclick="openBooking('${c.id}')">
+                Book Session
+              </button>
             </div>
           </article>
-        `
-        )
-        .join("");
-
-      grid.querySelectorAll(".card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const item = allListings.find((x) => String(x.id) === card.dataset.id);
-          if (item) openModal(item);
-        });
-      });
+        `;
+      }).join("");
     }
 
-    async function loadListings() {
-      const { data, error } = await db
-        .from("listings")
-        .select("*")
-        .eq("status", "active")
-        .order("created_at", { ascending: false });
+    window.openBooking = (id) => {
+      activeCeleb = celebrities.find(c => String(c.id) === String(id));
+      if (!activeCeleb) return;
 
-      if (error) {
-        grid.innerHTML = `<div class="state-box">Could not load listings: ${escapeHtml(error.message)}</div>`;
-        return;
+      document.getElementById("modalCelebName").textContent = `Book ${activeCeleb.title}`;
+      bookingMsg.className = "msg";
+      bookingMsg.textContent = "";
+
+      const modes = getModesFor(activeCeleb);
+      modeSelect.innerHTML = modes.map(m => `<option value="${escapeHtml(m.name)}" data-price="${m.price}">${escapeHtml(m.name)} — ${money(m.price)}</option>`).join("");
+      updateTotal();
+
+      if (paymentMethods.length) {
+        paymentSelect.innerHTML = paymentMethods.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.method_type)} — ${escapeHtml(p.label)}</option>`).join("");
+        updatePaywallInfo();
+      } else {
+        paymentSelect.innerHTML = `<option value="">No payment methods configured yet</option>`;
+        paywallBox.style.display = "none";
       }
 
-      allListings = data || [];
-      renderListings(allListings);
+      modal.classList.add("open");
+    };
+
+    function updateTotal() {
+      const opt = modeSelect.options[modeSelect.selectedIndex];
+      const price = opt ? Number(opt.dataset.price || 0) : 0;
+      totalAmount.textContent = money(price) || "$0";
     }
+
+    function updatePaywallInfo() {
+      const selected = paymentMethods.find(p => String(p.id) === paymentSelect.value);
+      if (!selected) {
+        paywallBox.style.display = "none";
+        return;
+      }
+      paywallTitle.textContent = `${selected.method_type} (${selected.label})`;
+      paywallInstructions.textContent = selected.instructions;
+      paywallBox.style.display = "block";
+    }
+
+    modeSelect.addEventListener("change", updateTotal);
+    paymentSelect.addEventListener("change", updatePaywallInfo);
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeCeleb) return;
+
+      const btn = document.getElementById("submitBookingBtn");
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      try {
+        const modeOpt = modeSelect.options[modeSelect.selectedIndex];
+        const communication_mode = modeSelect.value;
+        const amount = Number(modeOpt?.dataset.price || 0);
+        const pm = paymentMethods.find(p => String(p.id) === paymentSelect.value);
+        if (!pm) throw new Error("No active payment method selected.");
+
+        const payload = {
+          listing_id: activeCeleb.id,
+          celebrity_name: activeCeleb.title,
+          fan_name: document.getElementById("fanName").value.trim(),
+          fan_email: document.getElementById("fanEmail").value.trim(),
+          communication_mode,
+          amount,
+          payment_method: `${pm.method_type} (${pm.label})`,
+          payment_reference: document.getElementById("paymentRef").value.trim(),
+          status: "pending"
+        };
+
+        const { error } = await db.from("bookings").insert([payload]);
+        if (error) throw error;
+
+        e.target.reset();
+        bookingMsg.className = "msg ok";
+        bookingMsg.textContent = "Booking submitted! We will verify your payment reference and email your session details.";
+      } catch (err) {
+        bookingMsg.className = "msg error";
+        bookingMsg.textContent = err.message || "Could not submit booking.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm & Submit Booking";
+      }
+    });
 
     searchInput.addEventListener("input", () => {
       const q = searchInput.value.trim().toLowerCase();
-      if (!q) {
-        renderListings(allListings);
-        return;
-      }
-      const filtered = allListings.filter(
-        (item) =>
-          (item.title || "").toLowerCase().includes(q) ||
-          (item.description || "").toLowerCase().includes(q)
-      );
-      renderListings(filtered);
+      renderGrid(celebrities.filter(c =>
+        (c.title || "").toLowerCase().includes(q) ||
+        (c.category || "").toLowerCase().includes(q)
+      ));
     });
 
-    loadListings();
+    async function init() {
+      const [celebsRes, payRes] = await Promise.all([
+        db.from("listings").select("*").eq("status", "active").order("created_at", { ascending: false }),
+        db.from("payment_methods").select("*").eq("is_active", true).order("created_at", { ascending: true })
+      ]);
+
+      if (celebsRes.error) {
+        grid.innerHTML = `<div class="state-box">Error loading celebrities: ${escapeHtml(celebsRes.error.message)}</div>`;
+        return;
+      }
+
+      celebrities = celebsRes.data || [];
+      paymentMethods = payRes.data || [];
+      renderGrid(celebrities);
+    }
+
+    init();
   </script>
 </body>
 </html>
