@@ -4,234 +4,96 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StarLinkup — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg: #0b0e14;
-      --surface: #131823;
-      --border: #263044;
-      --text: #f5f7fb;
-      --muted: #98a4bc;
-      --gold: #e6b85c;
-      --accent: #3ecf8e;
-      --danger: #f05a5a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    header { border-bottom: 1px solid var(--border); background: var(--surface); }
-    .nav {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 1rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .nav a { color: var(--gold); text-decoration: none; font-weight: 700; }
-
-    main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.active { background: var(--gold); color: #161206; border-color: var(--gold); }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-    .auth-panel { max-width: 420px; margin: 3rem auto; }
-
-    h1, h2 { margin-bottom: 0.75rem; }
-    .muted { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
-
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem; }
-    input, textarea, select {
-      width: 100%;
-      padding: 0.6rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      margin-bottom: 0.9rem;
-    }
-    textarea { min-height: 80px; resize: vertical; }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
-    @media (max-width: 650px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
-
-    button { padding: 0.6rem 1rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
-    .btn-primary { background: var(--gold); color: #161206; }
-    .btn-secondary { background: #202a3d; color: var(--text); }
-    .btn-danger { background: rgba(240, 90, 90, 0.16); color: var(--danger); }
-
-    .msg { padding: 0.6rem 0.85rem; border-radius: 8px; font-size: 0.9rem; margin-bottom: 0.9rem; display: none; }
-    .msg.error { display: block; background: rgba(240, 90, 90, 0.16); color: #ff9c9c; }
-    .msg.ok { display: block; background: rgba(62, 207, 142, 0.16); color: #8ff5c7; }
-
-    .item-row {
-      display: flex;
-      gap: 0.9rem;
-      align-items: center;
-      padding: 0.85rem 0;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .item-row:last-child { border-bottom: none; }
-    .thumb { width: 58px; height: 58px; border-radius: 8px; object-fit: cover; background: var(--bg); }
-    .item-info { flex: 1; min-width: 200px; }
-    .item-info strong { display: block; }
-    .item-info span { color: var(--muted); font-size: 0.85rem; }
-    .hidden { display: none !important; }
-  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { navy: '#0f172a', brand: '#1d4ed8' }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <nav class="nav">
-      <a href="./index.html">← StarLinkup Storefront</a>
-      <button id="logoutBtn" class="btn-secondary hidden" type="button">Sign out</button>
-    </nav>
+<body class="min-h-screen bg-[#f4f8ff] text-navy antialiased">
+  <header class="bg-white border-b border-blue-100">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <a href="./index.html" class="font-bold text-brand hover:underline">← Back to Storefront</a>
+      <button id="logout-btn" type="button" class="hidden px-3.5 py-1.5 rounded-full text-sm font-semibold bg-blue-50 text-brand border border-blue-200 cursor-pointer">Sign out</button>
+    </div>
   </header>
 
-  <main>
-    <section id="authSection" class="panel auth-panel">
-      <h1>Admin Login</h1>
-      <div id="authMsg" class="msg"></div>
-      <form id="loginForm">
-        <label for="email">Email</label>
-        <input id="email" type="email" required />
-        <label for="password">Password</label>
-        <input id="password" type="password" required />
-        <button class="btn-primary" type="submit" style="width:100%">Sign In</button>
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    <section id="auth-section" class="max-w-md mx-auto bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-4">
+      <h1 class="text-2xl font-extrabold text-blue-950">Admin Login</h1>
+      <div id="auth-msg" class="hidden rounded-xl p-3 text-sm"></div>
+      <form id="login-form" class="space-y-3">
+        <input id="email" type="email" required placeholder="Admin email" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+        <input id="password" type="password" required placeholder="Password" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+        <button type="submit" class="w-full rounded-xl bg-brand text-white font-bold py-2.5 text-sm cursor-pointer">Sign In</button>
       </form>
     </section>
 
-    <section id="dashSection" class="hidden">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="celebsTab" type="button">Celebrities</button>
-        <button class="tab-btn" data-tab="paywallTab" type="button">Paywall Methods</button>
-        <button class="tab-btn" data-tab="bookingsTab" type="button">Bookings</button>
+    <section id="dash-section" class="hidden space-y-6">
+      <div class="flex gap-2 flex-wrap">
+        <button type="button" data-tab="celebs-panel" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand text-white cursor-pointer">Celebrities</button>
+        <button type="button" data-tab="paywall-panel" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-brand border border-blue-200 cursor-pointer">Paywall Methods</button>
+        <button type="button" data-tab="bookings-panel" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-brand border border-blue-200 cursor-pointer">Bookings</button>
       </div>
 
-      <!-- TAB 1: Celebrities -->
-      <div id="celebsTab" class="tab-pane">
-        <div class="panel">
-          <h2>Add Celebrity</h2>
-          <div id="celebMsg" class="msg"></div>
-          <form id="celebForm">
-            <div class="row-2">
-              <div>
-                <label for="title">Celebrity Name</label>
-                <input id="title" type="text" required placeholder="e.g. Wizkid" />
-              </div>
-              <div>
-                <label for="category">Category</label>
-                <input id="category" type="text" placeholder="Music, Film, Sports, Influencer" value="Celebrity" />
-              </div>
-            </div>
-
-            <div class="row-3">
-              <div>
-                <label for="voicePrice">Voice Call Price ($)</label>
-                <input id="voicePrice" type="number" step="0.01" min="0" placeholder="e.g. 250" />
-              </div>
-              <div>
-                <label for="videoPrice">Video Call Price ($)</label>
-                <input id="videoPrice" type="number" step="0.01" min="0" placeholder="e.g. 500" />
-              </div>
-              <div>
-                <label for="meetPrice">Meet &amp; Greet Price ($)</label>
-                <input id="meetPrice" type="number" step="0.01" min="0" placeholder="e.g. 1500" />
-              </div>
-            </div>
-
-            <label for="description">Bio / Session Notes</label>
-            <textarea id="description" placeholder="15-min call, backstage meet & greet, signed merch..."></textarea>
-
-            <div class="row-2">
-              <div>
-                <label for="status">Status</label>
-                <select id="status">
-                  <option value="active">Active (Visible)</option>
-                  <option value="draft">Draft (Hidden)</option>
-                </select>
-              </div>
-              <div>
-                <label for="imageFile">Photo</label>
-                <input id="imageFile" type="file" accept="image/*" />
-              </div>
-            </div>
-
-            <button class="btn-primary" type="submit">Save Celebrity</button>
-          </form>
-        </div>
-
-        <div class="panel">
-          <h2>Available Celebrities</h2>
-          <div id="celebsList">Loading...</div>
-        </div>
+      <div id="celebs-panel" class="tab-panel space-y-5">
+        <form id="celeb-form" class="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-4">
+          <h2 class="text-xl font-extrabold text-blue-950">Add Celebrity</h2>
+          <div id="celeb-msg" class="hidden rounded-xl p-3 text-sm"></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input id="title" type="text" required placeholder="Celebrity Name" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+            <select id="category" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm bg-white">
+              <option value="Music">Music</option>
+              <option value="Film & TV">Film &amp; TV</option>
+              <option value="Sports">Sports</option>
+              <option value="Creators">Creators</option>
+            </select>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input id="voice-price" type="number" step="0.01" min="0" placeholder="Voice Call ($)" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+            <input id="video-price" type="number" step="0.01" min="0" placeholder="Video Call ($)" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+            <input id="meet-price" type="number" step="0.01" min="0" placeholder="Meet & Greet ($)" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+          <textarea id="description" rows="2" placeholder="Short bio & session details" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm"></textarea>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <select id="status" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm bg-white">
+              <option value="active">Active (Visible)</option>
+              <option value="draft">Draft (Hidden)</option>
+            </select>
+            <input id="image-file" type="file" accept="image/*" class="rounded-xl border border-blue-200 px-3 py-2 text-sm bg-white" />
+          </div>
+          <button type="submit" class="rounded-xl bg-brand text-white font-bold px-5 py-2.5 text-sm cursor-pointer">Save Celebrity</button>
+        </form>
+        <div id="celebs-list" class="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-3"></div>
       </div>
 
-      <!-- TAB 2: Paywall Payment Methods -->
-      <div id="paywallTab" class="tab-pane hidden">
-        <div class="panel">
-          <h2>Add Paywall Payment Method</h2>
-          <p class="muted">Configure PayPal, Cash App, Gift Card, or Bank Transfer details shown to fans at checkout.</p>
-          <div id="payMsg" class="msg"></div>
-          <form id="payForm">
-            <div class="row-2">
-              <div>
-                <label for="methodType">Method Type</label>
-                <select id="methodType">
-                  <option value="PayPal">PayPal</option>
-                  <option value="Cash App">Cash App</option>
-                  <option value="Gift Card">Gift Card</option>
-                  <option value="Bank Transfer">Bank Transfer</option>
-                </select>
-              </div>
-              <div>
-                <label for="methodLabel">Short Label</label>
-                <input id="methodLabel" type="text" required placeholder="e.g. Official StarLinkup PayPal" />
-              </div>
-            </div>
-            <label for="methodInstructions">Payment Instructions (Tag, Email, Bank Account, or Gift Card types accepted)</label>
-            <textarea id="methodInstructions" required placeholder="Send payment to $StarLinkup or paypal.me/starlinkup and paste your receipt ID below."></textarea>
-            <button class="btn-primary" type="submit">Add Payment Method</button>
-          </form>
-        </div>
-
-        <div class="panel">
-          <h2>Active &amp; Hidden Payment Methods</h2>
-          <div id="payList">Loading...</div>
-        </div>
+      <div id="paywall-panel" class="tab-panel hidden space-y-5">
+        <form id="pay-form" class="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-4">
+          <h2 class="text-xl font-extrabold text-blue-950">Add Paywall Payment Method</h2>
+          <div id="pay-msg" class="hidden rounded-xl p-3 text-sm"></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <select id="method-type" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm bg-white">
+              <option value="PayPal">PayPal</option>
+              <option value="Cash App">Cash App</option>
+              <option value="Gift Card">Gift Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+            <input id="method-label" type="text" required placeholder="Label (e.g. Official Cash App)" class="rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+          <textarea id="method-instructions" required rows="3" placeholder="Account handle, email, bank details, or gift card rules" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm"></textarea>
+          <button type="submit" class="rounded-xl bg-brand text-white font-bold px-5 py-2.5 text-sm cursor-pointer">Add Method</button>
+        </form>
+        <div id="pay-list" class="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-3"></div>
       </div>
 
-      <!-- TAB 3: Bookings -->
-      <div id="bookingsTab" class="tab-pane hidden">
-        <div class="panel">
-          <h2>Fan Bookings</h2>
-          <div id="bookingsList">Loading...</div>
-        </div>
+      <div id="bookings-panel" class="tab-panel hidden">
+        <div id="bookings-list" class="bg-white border border-blue-100 rounded-3xl p-6 shadow-sm space-y-3"></div>
       </div>
     </section>
   </main>
@@ -242,63 +104,46 @@
     const BUCKET = "listing-images";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const authSection = document.getElementById("authSection");
-    const dashSection = document.getElementById("dashSection");
-    const logoutBtn = document.getElementById("logoutBtn");
-
-    function showMsg(id, text, type = "ok") {
+    const escapeHtml = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    const setMsg = (id, text, ok=true) => {
       const el = document.getElementById(id);
       el.textContent = text;
-      el.className = `msg ${type}`;
-    }
+      el.className = `rounded-xl p-3 text-sm ${ok ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-red-50 text-red-700 border border-red-200"}`;
+    };
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    }
-
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
-        btn.classList.add("active");
+        document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-brand border border-blue-200 cursor-pointer");
+        btn.className = "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-brand text-white cursor-pointer";
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
         document.getElementById(btn.dataset.tab).classList.remove("hidden");
       });
     });
 
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
-      if (session) {
-        authSection.classList.add("hidden");
-        dashSection.classList.remove("hidden");
-        logoutBtn.classList.remove("hidden");
-        loadAll();
-      } else {
-        authSection.classList.remove("hidden");
-        dashSection.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-      }
+      document.getElementById("auth-section").classList.toggle("hidden", !!session);
+      document.getElementById("dash-section").classList.toggle("hidden", !session);
+      document.getElementById("logout-btn").classList.toggle("hidden", !session);
+      if (session) { loadCelebs(); loadPayments(); loadBookings(); }
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    document.getElementById("login-form").addEventListener("submit", async e => {
       e.preventDefault();
       const { error } = await db.auth.signInWithPassword({
         email: document.getElementById("email").value.trim(),
         password: document.getElementById("password").value
       });
-      if (error) return showMsg("authMsg", error.message, "error");
+      if (error) return setMsg("auth-msg", error.message, false);
       checkSession();
     });
 
-    logoutBtn.addEventListener("click", async () => { await db.auth.signOut(); checkSession(); });
+    document.getElementById("logout-btn").addEventListener("click", async () => { await db.auth.signOut(); checkSession(); });
 
-    // Celebrities CRUD
-    document.getElementById("celebForm").addEventListener("submit", async (e) => {
+    document.getElementById("celeb-form").addEventListener("submit", async e => {
       e.preventDefault();
       try {
-        const file = document.getElementById("imageFile").files[0];
+        const file = document.getElementById("image-file").files[0];
         let image_url = null;
         if (file) {
           const ext = file.name.split(".").pop();
@@ -307,130 +152,95 @@
           if (upErr) throw upErr;
           image_url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
         }
-
-        const numOrNull = (id) => {
-          const v = document.getElementById(id).value;
-          return v === "" ? null : Number(v);
-        };
-
+        const num = id => document.getElementById(id).value === "" ? null : Number(document.getElementById(id).value);
         const { error } = await db.from("listings").insert([{
           title: document.getElementById("title").value.trim(),
-          category: document.getElementById("category").value.trim() || "Celebrity",
-          voice_call_price: numOrNull("voicePrice"),
-          video_call_price: numOrNull("videoPrice"),
-          meet_greet_price: numOrNull("meetPrice"),
-          price: numOrNull("meetPrice") || numOrNull("videoPrice") || numOrNull("voicePrice"),
+          category: document.getElementById("category").value,
+          voice_call_price: num("voice-price"),
+          video_call_price: num("video-price"),
+          meet_greet_price: num("meet-price"),
+          price: num("meet-price") || num("video-price") || num("voice-price"),
           description: document.getElementById("description").value.trim(),
           status: document.getElementById("status").value,
           image_url
         }]);
         if (error) throw error;
-
         e.target.reset();
-        showMsg("celebMsg", "Celebrity saved!", "ok");
+        setMsg("celeb-msg", "Celebrity saved.", true);
         loadCelebs();
-      } catch (err) {
-        showMsg("celebMsg", err.message, "error");
-      }
+      } catch (err) { setMsg("celeb-msg", err.message, false); }
     });
 
     async function loadCelebs() {
-      const { data, error } = await db.from("listings").select("*").order("created_at", { ascending: false });
-      const el = document.getElementById("celebsList");
-      if (error) return (el.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`);
-      if (!data.length) return (el.innerHTML = `<p class="muted">No celebrities added yet.</p>`);
-
-      el.innerHTML = data.map(c => `
-        <div class="item-row">
-          ${c.image_url ? `<img class="thumb" src="${escapeHtml(c.image_url)}" alt="" />` : `<div class="thumb"></div>`}
-          <div class="item-info">
-            <strong>${escapeHtml(c.title)} (${escapeHtml(c.category || "Celebrity")})</strong>
-            <span>Voice: $${c.voice_call_price ?? "-"} • Video: $${c.video_call_price ?? "-"} • Meet: $${c.meet_greet_price ?? "-"} • ${c.status}</span>
+      const { data } = await db.from("listings").select("*").order("created_at", { ascending: false });
+      document.getElementById("celebs-list").innerHTML = (data || []).map(c => `
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-blue-50 last:border-0 flex-wrap">
+          <div>
+            <p class="font-bold">${escapeHtml(c.title)} <span class="text-xs text-brand">(${escapeHtml(c.category || "Celebrity")})</span></p>
+            <p class="text-xs text-slate-500">Voice $${c.voice_call_price ?? "-"} · Video $${c.video_call_price ?? "-"} · Meet $${c.meet_greet_price ?? "-"} · ${c.status}</p>
           </div>
-          <button class="btn-secondary" type="button" onclick="toggleCeleb('${c.id}','${c.status}')">${c.status === "active" ? "Hide" : "Publish"}</button>
-          <button class="btn-danger" type="button" onclick="deleteCeleb('${c.id}')">Delete</button>
+          <div class="flex gap-2">
+            <button onclick="toggleCeleb('${c.id}','${c.status}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-brand cursor-pointer">${c.status === "active" ? "Hide" : "Publish"}</button>
+            <button onclick="deleteCeleb('${c.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 cursor-pointer">Delete</button>
+          </div>
         </div>
-      `).join("");
+      `).join("") || `<p class="text-sm text-slate-500">No celebrities yet.</p>`;
     }
 
-    window.toggleCeleb = async (id, cur) => {
-      await db.from("listings").update({ status: cur === "active" ? "draft" : "active" }).eq("id", id);
-      loadCelebs();
-    };
-    window.deleteCeleb = async (id) => {
-      if (!confirm("Delete this celebrity?")) return;
-      await db.from("listings").delete().eq("id", id);
-      loadCelebs();
-    };
+    window.toggleCeleb = async (id, cur) => { await db.from("listings").update({ status: cur === "active" ? "draft" : "active" }).eq("id", id); loadCelebs(); };
+    window.deleteCeleb = async id => { if (confirm("Delete celebrity?")) { await db.from("listings").delete().eq("id", id); loadCelebs(); } };
 
-    // Paywall Methods CRUD
-    document.getElementById("payForm").addEventListener("submit", async (e) => {
+    document.getElementById("pay-form").addEventListener("submit", async e => {
       e.preventDefault();
       const { error } = await db.from("payment_methods").insert([{
-        method_type: document.getElementById("methodType").value,
-        label: document.getElementById("methodLabel").value.trim(),
-        instructions: document.getElementById("methodInstructions").value.trim(),
+        method_type: document.getElementById("method-type").value,
+        label: document.getElementById("method-label").value.trim(),
+        instructions: document.getElementById("method-instructions").value.trim(),
         is_active: true
       }]);
-      if (error) return showMsg("payMsg", error.message, "error");
+      if (error) return setMsg("pay-msg", error.message, false);
       e.target.reset();
-      showMsg("payMsg", "Payment method added to paywall!", "ok");
+      setMsg("pay-msg", "Payment method added.", true);
       loadPayments();
     });
 
     async function loadPayments() {
-      const { data, error } = await db.from("payment_methods").select("*").order("created_at", { ascending: false });
-      const el = document.getElementById("payList");
-      if (error) return (el.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`);
-      if (!data.length) return (el.innerHTML = `<p class="muted">No payment methods yet. Add PayPal, Cash App, Gift Card, or Bank Transfer above.</p>`);
-
-      el.innerHTML = data.map(p => `
-        <div class="item-row">
-          <div class="item-info">
-            <strong>${escapeHtml(p.method_type)} — ${escapeHtml(p.label)}</strong>
-            <span>${escapeHtml(p.instructions)} • ${p.is_active ? "Active" : "Hidden"}</span>
+      const { data } = await db.from("payment_methods").select("*").order("created_at", { ascending: false });
+      document.getElementById("pay-list").innerHTML = (data || []).map(p => `
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-blue-50 last:border-0 flex-wrap">
+          <div>
+            <p class="font-bold">${escapeHtml(p.method_type)} — ${escapeHtml(p.label)} <span class="text-xs text-slate-500">(${p.is_active ? "Active" : "Hidden"})</span></p>
+            <p class="text-xs text-slate-600 whitespace-pre-wrap">${escapeHtml(p.instructions)}</p>
           </div>
-          <button class="btn-secondary" type="button" onclick="togglePay('${p.id}', ${p.is_active})">${p.is_active ? "Hide" : "Show"}</button>
-          <button class="btn-danger" type="button" onclick="deletePay('${p.id}')">Delete</button>
+          <div class="flex gap-2">
+            <button onclick="togglePay('${p.id}',${p.is_active})" class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-brand cursor-pointer">${p.is_active ? "Hide" : "Show"}</button>
+            <button onclick="deletePay('${p.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 cursor-pointer">Delete</button>
+          </div>
         </div>
-      `).join("");
+      `).join("") || `<p class="text-sm text-slate-500">No paywall methods added yet.</p>`;
     }
 
-    window.togglePay = async (id, cur) => {
-      await db.from("payment_methods").update({ is_active: !cur }).eq("id", id);
-      loadPayments();
-    };
-    window.deletePay = async (id) => {
-      if (!confirm("Delete this payment method?")) return;
-      await db.from("payment_methods").delete().eq("id", id);
-      loadPayments();
-    };
+    window.togglePay = async (id, cur) => { await db.from("payment_methods").update({ is_active: !cur }).eq("id", id); loadPayments(); };
+    window.deletePay = async id => { await db.from("payment_methods").delete().eq("id", id); loadPayments(); };
 
-    // Bookings
     async function loadBookings() {
-      const { data, error } = await db.from("bookings").select("*").order("created_at", { ascending: false });
-      const el = document.getElementById("bookingsList");
-      if (error) return (el.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`);
-      if (!data.length) return (el.innerHTML = `<p class="muted">No fan bookings yet.</p>`);
-
-      el.innerHTML = data.map(b => `
-        <div class="item-row">
-          <div class="item-info">
-            <strong>${escapeHtml(b.fan_name)} → ${escapeHtml(b.celebrity_name)} (${escapeHtml(b.communication_mode)})</strong>
-            <span>$${b.amount} via ${escapeHtml(b.payment_method)} • Ref: ${escapeHtml(b.payment_reference || "-")} • ${escapeHtml(b.fan_email)} • Status: ${escapeHtml(b.status)}</span>
+      const { data } = await db.from("bookings").select("*").order("created_at", { ascending: false });
+      document.getElementById("bookings-list").innerHTML = (data || []).map(b => `
+        <div class="flex items-center justify-between gap-3 py-2 border-b border-blue-50 last:border-0 flex-wrap">
+          <div>
+            <p class="font-bold">${escapeHtml(b.fan_name)} → ${escapeHtml(b.celebrity_name)} (${escapeHtml(b.communication_mode)})</p>
+            <p class="text-xs text-slate-600">$${b.amount} · ${escapeHtml(b.payment_method)} · Ref: ${escapeHtml(b.payment_reference || "-")} · Status: <strong>${escapeHtml(b.status)}</strong></p>
           </div>
-          <button class="btn-secondary" type="button" onclick="markBooking('${b.id}','confirmed')">Confirm</button>
-          <button class="btn-danger" type="button" onclick="markBooking('${b.id}','rejected')">Reject</button>
+          <div class="flex gap-2">
+            <button onclick="markBooking('${b.id}','confirmed')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 cursor-pointer">Confirm</button>
+            <button onclick="markBooking('${b.id}','rejected')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-700 cursor-pointer">Reject</button>
+          </div>
         </div>
-      `).join("");
+      `).join("") || `<p class="text-sm text-slate-500">No bookings yet.</p>`;
     }
 
-    window.markBooking = async (id, status) => {
-      await db.from("bookings").update({ status }).eq("id", id);
-      loadBookings();
-    };
+    window.markBooking = async (id, status) => { await db.from("bookings").update({ status }).eq("id", id); loadBookings(); };
 
-    function loadAll() { loadCelebs(); loadPayments(); loadBookings(); }
     checkSession();
   </script>
 </body>
