@@ -92,50 +92,16 @@
       </div>
     </section>
 
-    <!-- Celebrities Grid -->
+    <!-- Featured Celebrities Grid (Stays Compact: Max 5 on Main Page) -->
     <section id="celebs-section" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-extrabold text-blue-950 tracking-tight">Browse Celebrities</h2>
-          <p class="text-sm text-slate-600">Filter by category, check mode pricing, view profiles, or click Book This Star.</p>
+          <h2 class="text-2xl font-extrabold text-blue-950 tracking-tight">Featured Celebrities</h2>
+          <p class="text-sm text-slate-600">Preview top stars below, or open the full directory to search and browse everyone.</p>
         </div>
         <span id="celeb-total-label" class="text-xs font-semibold text-brand bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-full self-start sm:self-auto">
           Loading...
         </span>
-      </div>
-
-      <!-- Toolbar -->
-      <div class="bg-white border border-blue-100 rounded-2xl p-4 shadow-sm space-y-3.5">
-        <div class="flex flex-col md:flex-row gap-3">
-          <input
-            id="celeb-search"
-            type="search"
-            placeholder="Search by name, category, or bio..."
-            aria-label="Search celebrities"
-            class="flex-1 rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
-          />
-          <label class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sort</span>
-            <select
-              id="celeb-sort"
-              aria-label="Sort celebrities"
-              class="rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm font-semibold text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
-            >
-              <option value="newest">Newest</option>
-              <option value="price-asc">Starting Price: Low to High</option>
-              <option value="price-desc">Starting Price: High to Low</option>
-              <option value="name-asc">Name: A–Z</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="category-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter celebrities by category">
-          <button type="button" data-category="All" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white border border-brand transition cursor-pointer">All</button>
-          <button type="button" data-category="Music" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Music</button>
-          <button type="button" data-category="Film & TV" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Film &amp; TV</button>
-          <button type="button" data-category="Sports" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Sports</button>
-          <button type="button" data-category="Creators" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Creators</button>
-        </div>
       </div>
 
       <div id="celebs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -144,10 +110,10 @@
         </div>
       </div>
 
-      <!-- View All / Show Less Button -->
-      <div id="view-all-wrapper" class="hidden flex justify-center pt-2">
+      <!-- Open Full Directory Pop-Up Button -->
+      <div class="flex justify-center pt-2">
         <button
-          id="view-all-btn"
+          id="open-directory-btn"
           type="button"
           class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-bold text-brand bg-white border border-blue-200 hover:bg-blue-50 hover:border-brand shadow-sm transition cursor-pointer"
         >
@@ -254,6 +220,64 @@
     </div>
   </footer>
 
+  <!-- Full Celebrities Directory Pop-Up Modal -->
+  <div id="all-celebs-modal" class="fixed inset-0 z-40 hidden" aria-modal="true" role="dialog" aria-labelledby="directory-title">
+    <div id="directory-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-950/60"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-3 sm:p-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-6xl h-[90vh] bg-canvas border border-blue-100 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <!-- Modal Header -->
+        <div class="bg-white border-b border-blue-100 px-5 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+          <div>
+            <h3 id="directory-title" class="text-xl sm:text-2xl font-extrabold text-blue-950">All Celebrities</h3>
+            <p id="directory-count-label" class="text-xs text-slate-500 mt-0.5">Loading directory...</p>
+          </div>
+          <button id="close-directory-btn" type="button" class="rounded-xl px-4 py-2 text-sm font-bold text-slate-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">
+            Close
+          </button>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="bg-white border-b border-blue-100 px-5 sm:px-6 py-3.5 space-y-3 shrink-0">
+          <div class="flex flex-col md:flex-row gap-3">
+            <input
+              id="celeb-search"
+              type="search"
+              placeholder="Search by name, category, or bio..."
+              aria-label="Search all celebrities"
+              class="flex-1 rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-2.5 text-sm text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
+            />
+            <label class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sort</span>
+              <select
+                id="celeb-sort"
+                aria-label="Sort celebrities"
+                class="rounded-xl border border-blue-200 bg-blue-50/50 px-3.5 py-2.5 text-sm font-semibold text-navy focus:bg-white focus:border-brand focus:outline-none focus:ring-4 focus:ring-blue-100"
+              >
+                <option value="newest">Newest</option>
+                <option value="price-asc">Starting Price: Low to High</option>
+                <option value="price-desc">Starting Price: High to Low</option>
+                <option value="name-asc">Name: A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="category-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter celebrities by category">
+            <button type="button" data-category="All" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white border border-brand transition cursor-pointer">All</button>
+            <button type="button" data-category="Music" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Music</button>
+            <button type="button" data-category="Film & TV" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Film &amp; TV</button>
+            <button type="button" data-category="Sports" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Sports</button>
+            <button type="button" data-category="Creators" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer">Creators</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Directory Grid -->
+        <div class="flex-1 overflow-y-auto p-5 sm:p-6">
+          <div id="directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Profile Modal -->
   <div id="profile-modal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
     <div id="profile-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-950/50"></div>
@@ -285,16 +309,17 @@
     const SUPABASE_KEY = "sb_publishable_0ZlJIuHnnZX7WbqGZRtaYA_R6IhoPws";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const INITIAL_DISPLAY_COUNT = 5;
+    const FEATURED_COUNT = 5;
     let celebrities = [];
     let paymentMethods = [];
-    let showAllCelebrities = false;
     const browseState = { search: "", category: "All", sort: "newest" };
 
     const grid = document.getElementById("celebs-grid");
+    const directoryGrid = document.getElementById("directory-grid");
+    const directoryModal = document.getElementById("all-celebs-modal");
+    const directoryCountLabel = document.getElementById("directory-count-label");
     const totalLabel = document.getElementById("celeb-total-label");
-    const viewAllWrapper = document.getElementById("view-all-wrapper");
-    const viewAllBtn = document.getElementById("view-all-btn");
+    const openDirectoryBtn = document.getElementById("open-directory-btn");
     const celebSelect = document.getElementById("celeb-select");
     const modeSelect = document.getElementById("mode-select");
     const paymentSelect = document.getElementById("payment-select");
@@ -324,6 +349,56 @@
       return modes.length ? Math.min(...modes.map(m => m.price)) : 0;
     }
 
+    function buildCardHtml(c) {
+      const modes = getModes(c);
+      return `
+        <article class="card-lift bg-white border border-blue-100 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="aspect-[4/3] bg-blue-50 overflow-hidden">
+              ${c.image_url
+                ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                : `<div class="w-full h-full flex items-center justify-center text-xs font-semibold text-slate-400">No Photo</div>`}
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand border border-blue-100">${escapeHtml(c.category || "Celebrity")}</span>
+                <span class="text-xs font-extrabold text-brand">From ${money(getStartingPrice(c))}</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-navy">${escapeHtml(c.title)}</h3>
+                <p class="text-sm text-slate-600 mt-1 line-clamp-2">${escapeHtml(c.description || "")}</p>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                ${modes.map(m => `
+                  <div class="flex justify-between text-xs bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-1.5">
+                    <span class="font-medium text-navy">${escapeHtml(m.name)}</span>
+                    <span class="font-bold text-brand">${money(m.price)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 grid grid-cols-2 gap-2">
+            <button type="button" onclick="openProfile('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-navy bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">View Profile</button>
+            <button type="button" onclick="selectCeleb('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand hover:bg-blue-800 transition cursor-pointer">Book This Star</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeatured() {
+      const featured = celebrities.slice(0, FEATURED_COUNT);
+      totalLabel.textContent = `${featured.length} of ${celebrities.length} Featured`;
+      openDirectoryBtn.textContent = `View All Celebrities (${celebrities.length})`;
+
+      if (!featured.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities added yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = featured.map(buildCardHtml).join("");
+    }
+
     function getFiltered() {
       const term = browseState.search.trim().toLowerCase();
       let list = celebrities.filter(c => {
@@ -341,61 +416,27 @@
       return list;
     }
 
-    function renderGrid() {
+    function renderDirectory() {
       const filtered = getFiltered();
-      const visible = showAllCelebrities ? filtered : filtered.slice(0, INITIAL_DISPLAY_COUNT);
-      totalLabel.textContent = `${visible.length} of ${filtered.length} Stars Shown`;
-
-      if (filtered.length > INITIAL_DISPLAY_COUNT) {
-        viewAllWrapper.classList.remove("hidden");
-        viewAllBtn.textContent = showAllCelebrities
-          ? "Show Less"
-          : `View All Celebrities (${filtered.length})`;
-      } else {
-        viewAllWrapper.classList.add("hidden");
-      }
+      directoryCountLabel.textContent = `${filtered.length} of ${celebrities.length} Celebrities`;
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities match your current filter.</div>`;
+        directoryGrid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities match your current search or filter.</div>`;
         return;
       }
 
-      grid.innerHTML = visible.map(c => {
-        const modes = getModes(c);
-        return `
-          <article class="card-lift bg-white border border-blue-100 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm">
-            <div>
-              <div class="aspect-[4/3] bg-blue-50 overflow-hidden">
-                ${c.image_url
-                  ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover" loading="lazy" />`
-                  : `<div class="w-full h-full flex items-center justify-center text-xs font-semibold text-slate-400">No Photo</div>`}
-              </div>
-              <div class="p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-brand border border-blue-100">${escapeHtml(c.category || "Celebrity")}</span>
-                  <span class="text-xs font-extrabold text-brand">From ${money(getStartingPrice(c))}</span>
-                </div>
-                <div>
-                  <h3 class="text-lg font-bold text-navy">${escapeHtml(c.title)}</h3>
-                  <p class="text-sm text-slate-600 mt-1 line-clamp-2">${escapeHtml(c.description || "")}</p>
-                </div>
-                <div class="space-y-1.5 pt-1">
-                  ${modes.map(m => `
-                    <div class="flex justify-between text-xs bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-1.5">
-                      <span class="font-medium text-navy">${escapeHtml(m.name)}</span>
-                      <span class="font-bold text-brand">${money(m.price)}</span>
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
-            </div>
-            <div class="px-4 pb-4 grid grid-cols-2 gap-2">
-              <button type="button" onclick="openProfile('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-navy bg-blue-50 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">View Profile</button>
-              <button type="button" onclick="selectCeleb('${c.id}')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand hover:bg-blue-800 transition cursor-pointer">Book This Star</button>
-            </div>
-          </article>
-        `;
-      }).join("");
+      directoryGrid.innerHTML = filtered.map(buildCardHtml).join("");
+    }
+
+    function openDirectory() {
+      renderDirectory();
+      directoryModal.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeDirectory() {
+      directoryModal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
     }
 
     function populateSelects(selectedId) {
@@ -456,6 +497,7 @@
     }
 
     window.selectCeleb = (id) => {
+      closeDirectory();
       celebSelect.value = id;
       syncModesAndSummary();
       document.getElementById("booking-section").scrollIntoView({ behavior: "smooth" });
@@ -480,19 +522,15 @@
       document.getElementById("profile-modal").classList.remove("hidden");
     };
 
+    openDirectoryBtn.addEventListener("click", openDirectory);
+    document.getElementById("close-directory-btn").addEventListener("click", closeDirectory);
+    document.getElementById("directory-backdrop").addEventListener("click", closeDirectory);
+
     document.getElementById("close-profile-btn").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
     document.getElementById("profile-backdrop").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
 
-    viewAllBtn.addEventListener("click", () => {
-      showAllCelebrities = !showAllCelebrities;
-      renderGrid();
-      if (!showAllCelebrities) {
-        document.getElementById("celebs-section").scrollIntoView({ behavior: "smooth" });
-      }
-    });
-
-    document.getElementById("celeb-search").addEventListener("input", e => { browseState.search = e.target.value; renderGrid(); });
-    document.getElementById("celeb-sort").addEventListener("change", e => { browseState.sort = e.target.value; renderGrid(); });
+    document.getElementById("celeb-search").addEventListener("input", e => { browseState.search = e.target.value; renderDirectory(); });
+    document.getElementById("celeb-sort").addEventListener("change", e => { browseState.sort = e.target.value; renderDirectory(); });
     document.querySelectorAll(".cat-pill").forEach(pill => {
       pill.addEventListener("click", () => {
         browseState.category = pill.dataset.category;
@@ -502,7 +540,7 @@
             ? "cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand text-white border border-brand transition cursor-pointer"
             : "cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-brand border border-blue-200 hover:bg-blue-100 transition cursor-pointer";
         });
-        renderGrid();
+        renderDirectory();
       });
     });
 
@@ -567,7 +605,7 @@
 
       celebrities = cRes.data || [];
       paymentMethods = pRes.data || [];
-      renderGrid();
+      renderFeatured();
       populateSelects();
     }
 
