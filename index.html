@@ -143,6 +143,17 @@
           Loading active celebrities...
         </div>
       </div>
+
+      <!-- View All / Show Less Button -->
+      <div id="view-all-wrapper" class="hidden flex justify-center pt-2">
+        <button
+          id="view-all-btn"
+          type="button"
+          class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-bold text-brand bg-white border border-blue-200 hover:bg-blue-50 hover:border-brand shadow-sm transition cursor-pointer"
+        >
+          View All Celebrities
+        </button>
+      </div>
     </section>
 
     <!-- Booking Form + Paywall Sidebar -->
@@ -270,16 +281,20 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://bliizojrrvlejgghcclg.supabase.co";
+    const SUPABASE_URL = "https://bliizojrrvlejgghec1g.supabase.co";
     const SUPABASE_KEY = "sb_publishable_0ZlJIuHnnZX7WbqGZRtaYA_R6IhoPws";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const INITIAL_DISPLAY_COUNT = 5;
     let celebrities = [];
     let paymentMethods = [];
+    let showAllCelebrities = false;
     const browseState = { search: "", category: "All", sort: "newest" };
 
     const grid = document.getElementById("celebs-grid");
     const totalLabel = document.getElementById("celeb-total-label");
+    const viewAllWrapper = document.getElementById("view-all-wrapper");
+    const viewAllBtn = document.getElementById("view-all-btn");
     const celebSelect = document.getElementById("celeb-select");
     const modeSelect = document.getElementById("mode-select");
     const paymentSelect = document.getElementById("payment-select");
@@ -328,14 +343,24 @@
 
     function renderGrid() {
       const filtered = getFiltered();
-      totalLabel.textContent = `${filtered.length} of ${celebrities.length} Stars Shown`;
+      const visible = showAllCelebrities ? filtered : filtered.slice(0, INITIAL_DISPLAY_COUNT);
+      totalLabel.textContent = `${visible.length} of ${filtered.length} Stars Shown`;
+
+      if (filtered.length > INITIAL_DISPLAY_COUNT) {
+        viewAllWrapper.classList.remove("hidden");
+        viewAllBtn.textContent = showAllCelebrities
+          ? "Show Less"
+          : `View All Celebrities (${filtered.length})`;
+      } else {
+        viewAllWrapper.classList.add("hidden");
+      }
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full bg-white border border-dashed border-blue-300 rounded-2xl p-8 text-center text-sm text-slate-600">No celebrities match your current filter.</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(c => {
+      grid.innerHTML = visible.map(c => {
         const modes = getModes(c);
         return `
           <article class="card-lift bg-white border border-blue-100 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm">
@@ -457,6 +482,14 @@
 
     document.getElementById("close-profile-btn").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
     document.getElementById("profile-backdrop").addEventListener("click", () => document.getElementById("profile-modal").classList.add("hidden"));
+
+    viewAllBtn.addEventListener("click", () => {
+      showAllCelebrities = !showAllCelebrities;
+      renderGrid();
+      if (!showAllCelebrities) {
+        document.getElementById("celebs-section").scrollIntoView({ behavior: "smooth" });
+      }
+    });
 
     document.getElementById("celeb-search").addEventListener("input", e => { browseState.search = e.target.value; renderGrid(); });
     document.getElementById("celeb-sort").addEventListener("change", e => { browseState.sort = e.target.value; renderGrid(); });
